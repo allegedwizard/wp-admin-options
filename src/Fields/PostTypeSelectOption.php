@@ -27,11 +27,17 @@ class PostTypeSelectOption extends AbstractAdminOption
         $description = trim( $this->args['description'] );
         $css_classes = esc_attr( trim( implode( ' ', $this->args['css_classes'] ) ) );
 
-        $post_args = wp_parse_args( [
+        // Only IDs and titles are needed. Skipping the meta/term cache priming
+        // matters: WP_Query otherwise loads every matching post's meta, which
+        // on page-builder sites (large layout/history meta) can exhaust memory.
+        $post_args = wp_parse_args( $this->args['query_args'], [
             'post_type' => $this->args['post_type'],
             'posts_per_page' => -1,
             'orderby' => 'title',
             'order' => 'ASC',
+            'no_found_rows' => true,
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
         ] );
 
         $options = [
