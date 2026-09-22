@@ -991,6 +991,67 @@
     },
 
     /* -------------------------------------------------------------- */
+    /*  JsonRepeaterOption                                             */
+    /* -------------------------------------------------------------- */
+
+    /**
+     * Repeatable rows of declared columns, posted as a JSON array.
+     *
+     * @param {Object} config
+     * @param {string} config.key    - The mount element id (the <td> or wrapper).
+     * @param {Array}  config.items  - Existing rows (objects keyed by column key).
+     * @param {Array}  config.fields - Column definitions ({key, type, options}).
+     */
+    JsonRepeaterOption: function (config) {
+      const fields = config.fields || [];
+      const blankRow = function () {
+        const row = { _uid: 'jr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) };
+        fields.forEach(function (field) {
+          row[field.key] = 'checkboxes' === field.type ? [] : '';
+        });
+        return row;
+      };
+      const items = (config.items || []).map(function (item) {
+        const row = blankRow();
+        fields.forEach(function (field) {
+          if (Object.prototype.hasOwnProperty.call(item, field.key)) {
+            row[field.key] = item[field.key];
+          }
+        });
+        return row;
+      });
+      const opts = _merge(
+        _dragMixin(),
+        _itemMixin(null, 'items'),
+        {
+          data: function () {
+            return { items: items };
+          },
+          computed: {
+            json: function () {
+              return JSON.stringify(this.items.map(function (item) {
+                const clean = {};
+                fields.forEach(function (field) {
+                  clean[field.key] = item[field.key];
+                });
+                return clean;
+              }));
+            }
+          },
+          methods: {
+            addItem: function () {
+              this.items.push(blankRow());
+            }
+          },
+          mounted: function () {
+            $('#' + config.key + ' .wao-repeater-wrap').fadeIn();
+          }
+        }
+      );
+      Vue.createApp(opts).mount('#' + config.key);
+    },
+
+    /* -------------------------------------------------------------- */
     /*  DateTimeOption                                                 */
     /* -------------------------------------------------------------- */
 

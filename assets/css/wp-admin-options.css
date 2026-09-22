@@ -1303,6 +1303,76 @@ input[type="checkbox"].wao-checkbox:checked::before {
 }
 
 /* ==========================================================================
+   JsonRepeaterOption - rows of declared columns
+   ========================================================================== */
+
+.wao-repeater-wrap {
+    display: none;
+}
+
+.wao-json-fields.wao-repeater-grid {
+    display: grid !important;
+    flex-direction: unset !important;
+    gap: 12px !important;
+    align-items: start !important;
+}
+
+.wao-repeater-grid .wao-repeater-field {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+}
+
+.wao-repeater-grid .wao-repeater-field .wao-field-label {
+    flex: none !important;
+    white-space: normal !important;
+}
+
+.wao-repeater-grid .wao-repeater-field input,
+.wao-repeater-grid .wao-repeater-field select,
+.wao-repeater-grid .wao-repeater-field textarea {
+    width: 100% !important;
+}
+
+.wao-json-fields .wao-repeater-field input[type="number"],
+.wao-json-fields .wao-repeater-field input[type="url"],
+.wao-json-fields .wao-repeater-field input[type="time"],
+.wao-json-fields .wao-repeater-field input[type="date"],
+.wao-json-fields .wao-repeater-field select {
+    padding: 8px 12px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    color: var(--wao-text) !important;
+    background-color: var(--wao-bg) !important;
+    border: 1px solid var(--wao-border) !important;
+    border-radius: var(--wao-radius) !important;
+    box-shadow: var(--wao-shadow-sm) !important;
+}
+
+.wao-repeater-checkboxes {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px 12px !important;
+    padding-top: 6px !important;
+}
+
+.wao-repeater-checkbox {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+}
+
+@media (max-width: 900px) {
+    .wao-json-fields.wao-repeater-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ==========================================================================
    Option Wrap (legacy, hidden until mounted)
    ========================================================================== */
 
