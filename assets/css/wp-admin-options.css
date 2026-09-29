@@ -1931,6 +1931,19 @@ input[type="checkbox"].wao-checkbox:checked::before {
     padding: 0 !important;
 }
 
+/* -- Hidden rows --
+   The stacked layout above forces display: block !important on every row,
+   which also overrode a row a script had hidden: jQuery's hide() / toggle()
+   write an inline "display: none", which loses to !important. Keep a row
+   hidden when it carries that inline style, the hidden attribute or the
+   .wao-hidden class, so dependent fields can be toggled the usual way. */
+.wao-container-table tr[hidden],
+.wao-container-table tr.wao-hidden,
+.wao-container-table tr[style*="display: none"],
+.wao-container-table tr[style*="display:none"] {
+    display: none !important;
+}
+
 /* ==========================================================================
    Error Banner
    ========================================================================== */

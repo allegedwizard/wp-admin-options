@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [dev]
 
 ### Fixed
+- A row hidden by a script stays hidden inside an `OptionsContainer`. The container's stacked layout sets `display: block !important` on every row (`.wao-container-table tr`), which beat the inline `display: none` that jQuery's `hide()` / `toggle()` write, so a dependent field's row could not be hidden on a settings tab (it worked in a meta box, which renders a plain table). Rows carrying an inline `display: none`, the `hidden` attribute or the `.wao-hidden` class now keep `display: none`, including the rows of fields inside an `OptionsRow`. `src/version.php` 1.3.1.
 - `PostTypeSelectOption` no longer primes the post meta and term caches when building its options (only IDs and titles are used). On page-builder sites every page carries large layout/history meta, so listing all pages could exhaust PHP memory (a 500 on the edit screen). The previously documented but ignored `query_args` parameter is now merged into the query. `src/version.php` 1.2.1.
 
 ### Changed
