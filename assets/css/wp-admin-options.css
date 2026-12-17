@@ -2036,6 +2036,10 @@ input[type="checkbox"].wao-checkbox:checked::before {
     tab-size: 4;
 }
 
+.wao-code-editor-wrap.wao-code-editor-ready > textarea.wao-code-editor {
+    display: none !important;
+}
+
 .wao-code-editor-wrap .CodeMirror {
     height: var(--wao-code-editor-height, 176px);
     border: 1px solid #8c8f94;

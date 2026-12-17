@@ -97,6 +97,10 @@ class CodeEditorOption extends AbstractAdminOption
             }
             const instance = wp.codeEditor.initialize( <?= wp_json_encode( $this->args['key'] ); ?>, <?= wp_json_encode( $settings ); ?> );
             const cm = instance.codemirror;
+            // CodeMirror hides the textarea inline, but `.wao-input`
+            // forces display with !important; the ready class lets the
+            // stylesheet hide it with matching force.
+            cm.getTextArea().parentNode.classList.add( 'wao-code-editor-ready' );
             // Keep the textarea current for every submit path (including
             // scripts that serialize the form without a submit event).
             cm.on( 'change', function() {
