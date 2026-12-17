@@ -4,6 +4,7 @@ namespace AllegedWizard\WPAdminOptions\Helpers;
 
 use AllegedWizard\WPAdminOptions\Fields\AttachmentOption;
 use AllegedWizard\WPAdminOptions\Fields\BooleanCheckboxOption;
+use AllegedWizard\WPAdminOptions\Fields\CodeEditorOption;
 use AllegedWizard\WPAdminOptions\Fields\ColorOption;
 use AllegedWizard\WPAdminOptions\Fields\DateTimeOption;
 use AllegedWizard\WPAdminOptions\Fields\DateTimeRangeOption;
@@ -171,6 +172,39 @@ class RenderTestFields
                     'rows'        => 4,
                     'description' => 'A multi-line text area.',
                     'help'        => 'Supports multi-line text. Line breaks are preserved when the value is saved.',
+                ]);
+            },
+        ]);
+
+        new OptionsContainer([
+            'key'         => 'test-code-editor',
+            'title'       => 'CodeEditorOption',
+            'description' => 'Syntax-highlighted code editors (WordPress\'s bundled CodeMirror).',
+            'fields'      => function() {
+                new CodeEditorOption([
+                    'key'         => '_test_code_html',
+                    'label'       => 'HTML',
+                    'language'    => 'html',
+                    'value'       => "<!-- Analytics -->\n<script async src=\"https://example.com/tag.js\"></script>",
+                    'rows'        => 8,
+                    'description' => 'HTML with embedded script and style highlighting, linted by HTMLHint.',
+                ]);
+
+                new CodeEditorOption([
+                    'key'      => '_test_code_css',
+                    'label'    => 'CSS',
+                    'language' => 'css',
+                    'value'    => "main p {\n    font-size: 20px;\n    line-height: 1.4;\n}",
+                    'rows'     => 8,
+                    'help'     => 'Linted by CSSLint.',
+                ]);
+
+                new CodeEditorOption([
+                    'key'      => '_test_code_js',
+                    'label'    => 'JavaScript',
+                    'language' => 'javascript',
+                    'value'    => "document.addEventListener( 'DOMContentLoaded', () => {\n    console.log( 'ready' );\n} );",
+                    'rows'     => 8,
                 ]);
             },
         ]);

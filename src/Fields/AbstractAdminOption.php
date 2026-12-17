@@ -39,6 +39,11 @@ abstract class AbstractAdminOption
         // Textarea
         'rows' => 4,
 
+        // Code editor (CodeEditorOption): language name or MIME type,
+        // plus extra CodeMirror options merged over WP's defaults.
+        'language' => 'html',
+        'editor_settings' => [],
+
         // Select
         'options' => [],
         // Multiple-select presentation: 'list' (Vue add/remove list) or

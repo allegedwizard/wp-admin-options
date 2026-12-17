@@ -2018,3 +2018,35 @@ input[type="checkbox"].wao-checkbox:checked::before {
     padding: 0 !important;
     border-bottom: none !important;
 }
+
+/* CodeEditorOption: WordPress's bundled CodeMirror, framed like the other
+   inputs. Height comes from the field's `rows` via --wao-code-editor-height.
+   Without the editor (syntax highlighting off) the textarea itself takes the
+   monospace look. */
+.wao-code-editor-wrap {
+    width: 100%;
+}
+
+.wao-code-editor-wrap textarea.wao-code-editor {
+    width: 100%;
+    min-height: var(--wao-code-editor-height, 176px);
+    font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    tab-size: 4;
+}
+
+.wao-code-editor-wrap .CodeMirror {
+    height: var(--wao-code-editor-height, 176px);
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    overflow: hidden;
+}
+
+.wao-code-editor-wrap .CodeMirror-focused {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+}
