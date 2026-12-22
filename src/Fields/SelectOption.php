@@ -50,6 +50,7 @@ class SelectOption extends AbstractAdminOption
         $key = esc_attr( $this->args['key'] );
         $description = trim( $this->args['description'] );
         $css_classes = esc_attr( trim( implode( ' ', $this->args['css_classes'] ) ) );
+        $native = ! empty( $this->args['native'] );
         ?>
         <tr>
             <?php $this->render_option_label(); ?>
@@ -57,7 +58,7 @@ class SelectOption extends AbstractAdminOption
                 <select
                     id="<?= $key; ?>"
                     name="<?= $key; ?>"
-                    class="<?= $css_classes; ?> select2">
+                    class="<?= $css_classes; ?><?= $native ? '' : ' select2'; ?>">
                     <?php
                     foreach ( $options as $_value => $label ) {
                         $selected = $value == $_value ? ' selected="selected"' : '';
@@ -75,7 +76,73 @@ class SelectOption extends AbstractAdminOption
             </td>
         </tr>
         <?php
-        $this->maybe_trigger_select2();
+        if ( ! $native ) {
+            $this->maybe_trigger_select2();
+        }
+    }
+
+    /**
+     * Taxonomy context (the add and edit term screens). Single mode renders
+     * a plain <select>: WordPress clears and re-reads the "add term" form
+     * with its own script, which a select2-enhanced control does not
+     * survive. Multiple mode renders the checkbox group, whatever `format`
+     * says, because the Vue list needs the table layout.
+     */
+    public function render_taxonomy_field() {
+        $key = esc_attr( $this->args['key'] );
+        $description = trim( $this->args['description'] );
+
+        if ( $this->args['multiple'] ) {
+            if ( $this->render_array_error() ) return;
+            $values = (array) $this->args['value'];
+            ?>
+            <div class="form-field" id="row-<?= $key; ?>">
+                <?php $this->render_option_label( false ); ?>
+                <div class="wao-checkbox-group" id="<?= $key; ?>-wrap">
+                    <input type="hidden" name="<?= $key; ?>" value="">
+                    <?php
+                    foreach ( $this->args['options'] as $_value => $label ) {
+                        $checked = in_array( $_value, $values ) ? ' checked="checked"' : '';
+                        printf(
+                            '<label class="wao-checkbox-item"><input type="checkbox" class="wao-checkbox" name="%s[]" value="%s"%s><span class="wao-checkbox-text">%s</span></label>',
+                            $key,
+                            esc_attr( $_value ),
+                            $checked,
+                            esc_html( $label )
+                        );
+                    }
+                    ?>
+                </div>
+                <?php
+                if ( !empty( $description ) ) {
+                    printf( '<p>%s</p>', $description );
+                }
+                ?>
+            </div>
+            <?php
+            return;
+        }
+
+        $value = $this->args['value'];
+        $css_classes = esc_attr( trim( implode( ' ', $this->args['css_classes'] ) ) );
+        ?>
+        <div class="form-field" id="row-<?= $key; ?>">
+            <?php $this->render_option_label( false ); ?>
+            <select id="<?= $key; ?>" name="<?= $key; ?>" class="<?= $css_classes; ?>">
+                <?php
+                foreach ( $this->args['options'] as $_value => $label ) {
+                    $selected = $value == $_value ? ' selected="selected"' : '';
+                    printf( '<option value="%s"%s>%s</option>', esc_attr( $_value ), $selected, esc_html( $label ) );
+                }
+                ?>
+            </select>
+            <?php
+            if ( !empty( $description ) ) {
+                printf( '<p>%s</p>', $description );
+            }
+            ?>
+        </div>
+        <?php
     }
 
     /**

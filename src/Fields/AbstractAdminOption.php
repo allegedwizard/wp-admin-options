@@ -49,6 +49,10 @@ abstract class AbstractAdminOption
         // Multiple-select presentation: 'list' (Vue add/remove list) or
         // 'checkboxes' (plain checkbox group posting `key[]`).
         'format' => 'list',
+        // Single select: true renders a plain <select> with no select2
+        // enhancement, for places where the markup is cloned or reset by
+        // WordPress (Quick Edit rows, the "add term" form).
+        'native' => false,
 
         // Attachments
         'media_types' => ['image'],
