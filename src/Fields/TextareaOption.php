@@ -9,11 +9,13 @@ class TextareaOption extends AbstractAdminOption
         $value = esc_textarea( $this->args['value'] );
         $css_classes = esc_attr( trim( implode( ' ', $this->args['css_classes'] ) ) );
         $rows = esc_attr( $this->args['rows'] );
+        $placeholder = esc_attr( $this->args['placeholder'] );
         ?>
         <textarea
             id="<?= $key; ?>"
             name="<?= $key; ?>"
             rows="<?= $rows; ?>"
+            placeholder="<?= $placeholder; ?>"
             value="<?= $value; ?>"
             class="<?= $css_classes; ?>"
             <?php if ( $readonly ) : ?>readonly="readonly"<?php endif; ?>
