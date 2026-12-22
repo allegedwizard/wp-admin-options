@@ -1892,7 +1892,11 @@ input[type="checkbox"].wao-checkbox:checked::before {
     transform: rotate(-90deg) !important;
 }
 
-/* -- Stacked table layout inside container -- */
+/* -- Stacked table layout inside container --
+   These rules reach only the container's own layout table and its direct
+   field rows and cells (child selectors, with and without the <tbody> the
+   browser inserts). A table a field prints inside its cell, such as a data
+   table in an HtmlOption, keeps its normal table layout. */
 .wao-container-table {
     border: none !important;
     margin: 0 !important;
@@ -1900,34 +1904,42 @@ input[type="checkbox"].wao-checkbox:checked::before {
 }
 
 .wao-container-table,
-.wao-container-table tbody,
-.wao-container-table tr,
-.wao-container-table th,
-.wao-container-table td {
+.wao-container-table > tbody,
+.wao-container-table > tbody > tr,
+.wao-container-table > tr,
+.wao-container-table > tbody > tr > th,
+.wao-container-table > tr > th,
+.wao-container-table > tbody > tr > td,
+.wao-container-table > tr > td {
     display: block !important;
     width: 100% !important;
 }
 
-.wao-container-table tr {
+.wao-container-table > tbody > tr,
+.wao-container-table > tr {
     padding: 16px 0 !important;
     border-bottom: 1px solid #f3f4f6 !important;
 }
 
-.wao-container-table tr:last-child {
+.wao-container-table > tbody > tr:last-child,
+.wao-container-table > tr:last-child {
     border-bottom: none !important;
     padding-bottom: 0 !important;
 }
 
-.wao-container-table tr:first-child {
+.wao-container-table > tbody > tr:first-child,
+.wao-container-table > tr:first-child {
     padding-top: 18px !important;
 }
 
-.wao-container-table th {
+.wao-container-table > tbody > tr > th,
+.wao-container-table > tr > th {
     padding: 0 0 6px 0 !important;
     text-align: left !important;
 }
 
-.wao-container-table td {
+.wao-container-table > tbody > tr > td,
+.wao-container-table > tr > td {
     padding: 0 !important;
 }
 
@@ -1937,10 +1949,14 @@ input[type="checkbox"].wao-checkbox:checked::before {
    write an inline "display: none", which loses to !important. Keep a row
    hidden when it carries that inline style, the hidden attribute or the
    .wao-hidden class, so dependent fields can be toggled the usual way. */
-.wao-container-table tr[hidden],
-.wao-container-table tr.wao-hidden,
-.wao-container-table tr[style*="display: none"],
-.wao-container-table tr[style*="display:none"] {
+.wao-container-table > tbody > tr[hidden],
+.wao-container-table > tr[hidden],
+.wao-container-table > tbody > tr.wao-hidden,
+.wao-container-table > tr.wao-hidden,
+.wao-container-table > tbody > tr[style*="display: none"],
+.wao-container-table > tr[style*="display: none"],
+.wao-container-table > tbody > tr[style*="display:none"],
+.wao-container-table > tr[style*="display:none"] {
     display: none !important;
 }
 
@@ -1974,10 +1990,15 @@ input[type="checkbox"].wao-checkbox:checked::before {
     align-items: start;
 }
 
+/* Child selectors: only the column's own field row and its label and input
+   cells are restyled, never a table a field prints inside its cell. */
 .wao-column-table.form-table,
-.wao-column-table.form-table tr,
-.wao-column-table.form-table th,
-.wao-column-table.form-table td {
+.wao-column-table.form-table > tbody > tr,
+.wao-column-table.form-table > tr,
+.wao-column-table.form-table > tbody > tr > th,
+.wao-column-table.form-table > tr > th,
+.wao-column-table.form-table > tbody > tr > td,
+.wao-column-table.form-table > tr > td {
     display: block;
     width: auto;
     margin: 0;
@@ -1985,13 +2006,28 @@ input[type="checkbox"].wao-checkbox:checked::before {
     border: 0;
 }
 
-.wao-column-table.form-table th {
+.wao-column-table.form-table > tbody > tr > th,
+.wao-column-table.form-table > tr > th {
     padding-bottom: 6px;
     line-height: 1.4;
+    text-align: left;
 }
 
-.wao-column-table.form-table td {
+.wao-column-table.form-table > tbody > tr > td,
+.wao-column-table.form-table > tr > td {
     padding-bottom: 0;
+}
+
+/* A field row hidden by a script stays hidden inside a column too. */
+.wao-column-table.form-table > tbody > tr[hidden],
+.wao-column-table.form-table > tr[hidden],
+.wao-column-table.form-table > tbody > tr.wao-hidden,
+.wao-column-table.form-table > tr.wao-hidden,
+.wao-column-table.form-table > tbody > tr[style*="display: none"],
+.wao-column-table.form-table > tr[style*="display: none"],
+.wao-column-table.form-table > tbody > tr[style*="display:none"],
+.wao-column-table.form-table > tr[style*="display:none"] {
+    display: none !important;
 }
 
 .wao-column-table.form-table select,
@@ -2005,18 +2041,39 @@ input[type="checkbox"].wao-checkbox:checked::before {
     }
 }
 
-/* Inside an OptionsContainer the container rules above (block rows with
-   padding and dividers) also reach the per-column tables; neutralise them
-   so a column shows just its label and input. */
+/* Inside an OptionsContainer the row's own cell takes no padding: the
+   container's row padding already spaces it. The container's stacking rules
+   use child selectors, so they no longer reach the per-column tables; the
+   one thing a column still needs from them is a block <tbody>, which lets
+   the field fill its column as it always has inside a container. */
 .wao-container-table .wao-row > .wao-row-cell {
     padding: 0 !important;
 }
 
-.wao-container-table .wao-column-table tr,
-.wao-container-table .wao-column-table tr:first-child,
-.wao-container-table .wao-column-table tr:last-child {
+.wao-container-table .wao-column-table > tbody {
+    display: block !important;
+    width: 100% !important;
+}
+
+/* -- Native select behind a select2 control --
+   select2 hides the native <select> with .select2-hidden-accessible (1px,
+   clipped, absolutely positioned), but .wao-input and the OptionsRow rule
+   above gave it back a full width, padding and border. An absolutely
+   positioned box that wide reaches past the edge of a narrow screen and
+   made the whole admin page scroll sideways. Keep it at 1px. */
+select.wao-input.select2-hidden-accessible,
+.wao-column-table.form-table select.select2-hidden-accessible {
+    width: 1px !important;
+    min-width: 0 !important;
+    max-width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: -1px !important;
     padding: 0 !important;
-    border-bottom: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background-image: none !important;
+    overflow: hidden !important;
 }
 
 /* CodeEditorOption: WordPress's bundled CodeMirror, framed like the other
