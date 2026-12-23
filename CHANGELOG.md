@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [dev]
 
+### Added
+- `README.md` (installation, usage, fields, common arguments) and `LICENSE` (MIT, as `composer.json` already declared). No code change.
+
 ### Changed
 - No more requests to a public CDN: Vue.js 3.5.22, Select2 4.0.13 and Spectrum 1.8.1 are shipped inside the package (`assets/vendor/`, with each library's MIT license file and a `README.md` recording version, npm source package, registry integrity hash and file checksums) and loaded from the package's own URL. They used to load from `cdnjs.cloudflare.com` on every admin screen that rendered a field, so the pickers came up empty when that host was unreachable (offline or firewalled sites, strict content security policies) and every page view called a third party. Same versions and same handles as before (`vue`, `select2`, `color-picker-spectrum`), so fields behave and look the same; the handles are still registered only when nothing else on the site registered them first. Spectrum now loads the unminified files its npm package publishes (cdnjs minified them itself) and is registered with its version (`1.8.1`) and a `jquery` dependency. The newest vendored copy still wins: the URLs are built by the Bootstrap class of the highest-version copy on the site, so its `assets/vendor/` files are the ones served. In test mode (package outside the WordPress installation) the three libraries are printed inline like the package's own CSS and JS. Nothing new is vendored for the default color picker, the code editor, the rich text editor or the media library: those keep using the copies WordPress ships (`wp-color-picker`, `wp_enqueue_code_editor()`, `wp_editor()`, `wp_enqueue_media()`), as does jQuery. Plugins need no code change, only a `composer update`. `src/version.php` 1.5.3.
 
