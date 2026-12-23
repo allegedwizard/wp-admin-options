@@ -96,7 +96,7 @@ class UserSelectOption extends AbstractAdminOption
                 ?>
                 <script>window.addEventListener('load', function() {
                     <?php $args = [ 'key' => $key, 'mode' => 'single' ]; ?>
-                    WPAdminOptions.UserSelectOption(<?= json_encode( $args ); ?>);
+                    WPAdminOptions.UserSelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
                 });</script>
             </td>
         </tr>
@@ -121,7 +121,7 @@ class UserSelectOption extends AbstractAdminOption
                         foreach ( $args['options'] as $_value => $label ) {
                             $selected = $args['value'] == $_value ? ' selected="selected"' : '';
                             $_value = esc_attr( $_value );
-                            $label = esc_html( $label );
+                            $label = static::vue_text( esc_html( $label ) );
                             printf( '<option value="%s"%s>%s</option>', $_value, $selected, $label );
                         }
                         ?>
@@ -153,7 +153,7 @@ class UserSelectOption extends AbstractAdminOption
                 </div>
                 <?php
                 if ( !empty( $args['description'] ) ) {
-                    printf( '<p><code>%s</code></p>', $args['description'] );
+                    printf( '<p><code>%s</code></p>', static::vue_text( $args['description'] ) );
                 }
                 ?>
                 <input type="hidden" name="<?= $args['key']; ?>" :value="json">
@@ -169,7 +169,7 @@ class UserSelectOption extends AbstractAdminOption
         ?>
         <script>window.addEventListener('load', function() {
             <?php $args = [ 'key' => $key, 'mode' => 'multiple', 'items' => $this->get_args()['value'], 'options' => $this->get_args()['options'], 'adminUrl' => admin_url() ]; ?>
-            WPAdminOptions.UserSelectOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.UserSelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.4] - 2026-12-23
+
+### Security
+- Text in a Vue field can no longer run as code. The markup of these fields is a Vue template, and Vue runs whatever stands between double braces, which HTML escaping does not prevent: a user name, post title or term name such as `{{ ... }}` ran a script in the browser of whoever opened a screen with a `multiple` `UserSelectOption`, `PostTypeSelectOption`, `TaxonomySelectOption` or `SelectOption`. The same held for the label, help or description of `AttachmentOption`, `DateTimeOption`, `DateTimeRangeOption`, `DurationOption`, `JsonRepeaterOption` and the two JSON samples. The text is shown as before; only text with double braces is printed differently (an empty comment between them).
+- The names of selected items in those lists are shown as text. They were inserted as HTML, so markup in a post title or user name ran. The item id in the edit and view links is encoded.
+- Data for the scripts is printed with `<` and `>` encoded, so a value holding `<!--<script>` no longer breaks the rest of the page.
+
+### Fixed
+- A saved `'0'` is a value and is no longer replaced by `default`. A `BooleanCheckboxOption` with a default of 1 could not be shown switched off, and saving the screen switched it on again. An integer 0, `false`, `null` and an empty string still use the default.
+- `min` and `max` of 0 are printed. The browser now enforces a minimum of 0 that was given before and ignored.
+- `DateTimeOption` (single) and `DurationOption` print their `description`, which was accepted and ignored.
+- `TaxonomySelectOption` with a taxonomy that is not registered shows an empty list instead of stopping the page with a fatal error.
+- `JsonRepeaterOption` columns whose key is not a JavaScript name (`first-name`) work; they broke the field.
+- `OptionsRow` keeps markup printed before or between its fields, as documented. It was dropped.
+- The plural name of a post type or taxonomy is escaped in "No ... have been selected".
+- Text that is not valid UTF-8 no longer leaves a field's script without its data.
+- A child class may set its own `default`; it raised a warning.
+- A copy in a directory whose name starts like the WordPress directory (`/site-lib` next to `/site`) is no longer taken for one inside it.
+
+### Added
+- `tests/`: an automated test suite, `php tests/run.php`. Composer leaves it out of installed copies (`.gitattributes`).
+
 ## [dev]
 
 ### Added

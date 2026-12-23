@@ -4,6 +4,8 @@ namespace AllegedWizard\WPAdminOptions\Fields;
 
 class DateTimeOption extends AbstractAdminOption
 {
+    protected $label_in_vue = true;
+
     public function render_admin_table() {
         if ( ! empty( $this->args['multiple'] ) ) {
             if ( $this->render_array_error() ) return;
@@ -15,6 +17,7 @@ class DateTimeOption extends AbstractAdminOption
 
     public function render_single() {
         $key  = esc_attr( $this->args['key'] );
+        $description = trim( $this->args['description'] );
         $step = $this->time_step_attr();
         ?>
         <tr id="<?= $key; ?>">
@@ -25,6 +28,11 @@ class DateTimeOption extends AbstractAdminOption
                     <input type="time" v-model="time"<?= $step; ?> required>
                 </div>
                 <input type="hidden" name="<?= $key; ?>" :value="json">
+                <?php
+                if ( !empty( $description ) ) {
+                    printf( '<p><code>%s</code></p>', static::vue_text( $description ) );
+                }
+                ?>
             </td>
         </tr>
         <?php
@@ -70,7 +78,7 @@ class DateTimeOption extends AbstractAdminOption
                 </div>
                 <?php
                 if ( !empty( $description ) ) {
-                    printf( '<p><code>%s</code></p>', $description );
+                    printf( '<p><code>%s</code></p>', static::vue_text( $description ) );
                 }
                 ?>
                 <input type="hidden" name="<?= $key; ?>" :value="json">
@@ -115,7 +123,7 @@ class DateTimeOption extends AbstractAdminOption
         }
         ?>
         <script>window.addEventListener('load', function() {
-            WPAdminOptions.DateTimeOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.DateTimeOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

@@ -51,7 +51,7 @@ class WPAdminOptions
     public static function is_local_package() {
         $abspath = wp_normalize_path( untrailingslashit( ABSPATH ) );
         $package_path = wp_normalize_path( dirname( __DIR__, 2 ) );
-        return strpos( $package_path, $abspath ) === 0;
+        return strpos( $package_path . '/', $abspath . '/' ) === 0;
     }
 
     /**

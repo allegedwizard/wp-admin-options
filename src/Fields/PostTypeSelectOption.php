@@ -88,7 +88,7 @@ class PostTypeSelectOption extends AbstractAdminOption
                 ?>
                 <script>window.addEventListener('load', function() {
                     <?php $args = [ 'key' => $key, 'mode' => 'single' ]; ?>
-                    WPAdminOptions.PostTypeSelectOption(<?= json_encode( $args ); ?>);
+                    WPAdminOptions.PostTypeSelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
                 });</script>
             </td>
         </tr>
@@ -114,7 +114,7 @@ class PostTypeSelectOption extends AbstractAdminOption
                         foreach ( $args['options'] as $_value => $label ) {
                             $selected = $args['value'] == $_value ? ' selected="selected"' : '';
                             $_value = esc_attr( $_value );
-                            $label = esc_html( $label );
+                            $label = static::vue_text( esc_html( $label ) );
                             printf( '<option value="%s"%s>%s</option>', $_value, $selected, $label );
                         }
                         ?>
@@ -124,7 +124,7 @@ class PostTypeSelectOption extends AbstractAdminOption
                 <hr>
                 <div class="wao-items">
                     <p v-if="!items.length">
-                        No <?= strtolower( $this->get_post_type_label('plural') ); ?> have been selected.
+                        No <?= static::vue_text( esc_html( strtolower( $this->get_post_type_label('plural') ) ) ); ?> have been selected.
                     </p>
                     <div v-for="(item, i) in items" class="wao-item" :key="item"
                          :class="{'wao-dragging': dragIndex === i, 'wao-dragover': dragOverIndex === i}"
@@ -146,7 +146,7 @@ class PostTypeSelectOption extends AbstractAdminOption
                 </div>
                 <?php
                 if ( !empty( $args['description'] ) ) {
-                    printf( '<p><code>%s</code></p>', $args['description'] );
+                    printf( '<p><code>%s</code></p>', static::vue_text( $args['description'] ) );
                 }
                 ?>
                 <input type="hidden" name="<?= $args['key']; ?>" :value="json">
@@ -161,7 +161,7 @@ class PostTypeSelectOption extends AbstractAdminOption
         ?>
         <script>window.addEventListener('load', function() {
             <?php $args = [ 'key' => $key, 'mode' => 'multiple', 'items' => $this->get_args()['value'], 'options' => $this->get_args()['options'], 'adminUrl' => admin_url(), 'homeUrl' => home_url() ]; ?>
-            WPAdminOptions.PostTypeSelectOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.PostTypeSelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

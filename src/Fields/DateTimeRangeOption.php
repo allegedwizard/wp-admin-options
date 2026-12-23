@@ -67,7 +67,7 @@ class DateTimeRangeOption extends AbstractAdminOption
                 </div>
                 <?php
                 if ( !empty( $description ) ) {
-                    printf( '<p><code>%s</code></p>', $description );
+                    printf( '<p><code>%s</code></p>', static::vue_text( $description ) );
                 }
                 ?>
                 <input type="hidden" name="<?= $key; ?>" :value="json">
@@ -118,7 +118,7 @@ class DateTimeRangeOption extends AbstractAdminOption
         ];
         ?>
         <script>window.addEventListener('load', function() {
-            WPAdminOptions.DateTimeRangeOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.DateTimeRangeOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

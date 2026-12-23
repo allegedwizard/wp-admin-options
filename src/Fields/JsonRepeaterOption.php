@@ -89,34 +89,48 @@ class JsonRepeaterOption extends AbstractAdminOption
         return 'grid-template-columns: ' . esc_attr( implode( ' ', $tracks ) ) . ';';
     }
 
+    /**
+     * The Vue expression for one column of a row: `item.name`, or
+     * `item["first-name"]` for a key that is not a JavaScript name.
+     *
+     * @param string $key
+     * @return string Escaped for an attribute.
+     */
+    protected function column_model( $key ) {
+        if ( preg_match( '/^[\p{L}_$][\p{L}\p{N}_$]*$/Du', $key ) ) {
+            return 'item.' . esc_attr( $key );
+        }
+        return esc_attr( 'item[' . wp_json_encode( $key ) . ']' );
+    }
+
     protected function render_column( $field ) {
-        $key = esc_attr( $field['key'] );
-        $label = esc_html( $field['label'] );
+        $label = static::vue_text( esc_html( $field['label'] ) );
+        $model = $this->column_model( $field['key'] );
         $placeholder = esc_attr( $field['placeholder'] );
         $type = esc_attr( $field['type'] );
         ?>
         <label class="wao-field wao-repeater-field wao-repeater-field-<?= $type; ?>">
             <span class="wao-field-label"><?= $label; ?></span>
             <?php if ( 'textarea' === $field['type'] ) : ?>
-                <textarea placeholder="<?= $placeholder; ?>" v-model="item.<?= $key; ?>" class="widefat"></textarea>
+                <textarea placeholder="<?= $placeholder; ?>" v-model="<?= $model; ?>" class="widefat"></textarea>
             <?php elseif ( 'select' === $field['type'] ) : ?>
-                <select v-model="item.<?= $key; ?>" class="widefat">
-                    <option value=""><?= '' !== $placeholder ? $placeholder : 'Select...'; ?></option>
+                <select v-model="<?= $model; ?>" class="widefat">
+                    <option value=""><?= '' !== $placeholder ? static::vue_text( $placeholder ) : 'Select...'; ?></option>
                     <?php foreach ( $field['options'] as $_value => $_label ) : ?>
-                        <option value="<?= esc_attr( $_value ); ?>"><?= esc_html( $_label ); ?></option>
+                        <option value="<?= esc_attr( $_value ); ?>"><?= static::vue_text( esc_html( $_label ) ); ?></option>
                     <?php endforeach; ?>
                 </select>
             <?php elseif ( 'checkboxes' === $field['type'] ) : ?>
                 <span class="wao-repeater-checkboxes">
                     <?php foreach ( $field['options'] as $_value => $_label ) : ?>
                         <label class="wao-repeater-checkbox">
-                            <input type="checkbox" value="<?= esc_attr( $_value ); ?>" v-model="item.<?= $key; ?>">
-                            <span><?= esc_html( $_label ); ?></span>
+                            <input type="checkbox" value="<?= esc_attr( $_value ); ?>" v-model="<?= $model; ?>">
+                            <span><?= static::vue_text( esc_html( $_label ) ); ?></span>
                         </label>
                     <?php endforeach; ?>
                 </span>
             <?php else : ?>
-                <input type="<?= $type; ?>" placeholder="<?= $placeholder; ?>" v-model="item.<?= $key; ?>" class="widefat"<?= 'number' === $field['type'] ? ' step="any"' : ''; ?>>
+                <input type="<?= $type; ?>" placeholder="<?= $placeholder; ?>" v-model="<?= $model; ?>" class="widefat"<?= 'number' === $field['type'] ? ' step="any"' : ''; ?>>
             <?php endif; ?>
         </label>
         <?php
@@ -129,13 +143,13 @@ class JsonRepeaterOption extends AbstractAdminOption
         ?>
         <div class="wao-repeater-wrap">
 
-            <button type="button" class="button" @click="addItem()"><?= $add_text; ?></button>
+            <button type="button" class="button" @click="addItem()"><?= static::vue_text( $add_text ); ?></button>
 
             <hr>
 
             <div class="wao-items">
 
-                <p v-if="!items.length"><?= $empty_text; ?></p>
+                <p v-if="!items.length"><?= static::vue_text( $empty_text ); ?></p>
 
                 <div v-for="(item, i) in items" class="wao-item"
                      :class="{'wao-dragging': dragIndex === i, 'wao-dragover': dragOverIndex === i}"
@@ -199,7 +213,7 @@ class JsonRepeaterOption extends AbstractAdminOption
                 <input type="hidden" name="<?= $key; ?>" :value="json">
                 <?php
                 if ( ! empty( $description ) ) {
-                    printf( '<p><code>%s</code></p>', $description );
+                    printf( '<p><code>%s</code></p>', static::vue_text( $description ) );
                 }
                 ?>
             </td>
@@ -217,7 +231,7 @@ class JsonRepeaterOption extends AbstractAdminOption
         ];
         ?>
         <script>window.addEventListener('load', function() {
-            WPAdminOptions.JsonRepeaterOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.JsonRepeaterOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

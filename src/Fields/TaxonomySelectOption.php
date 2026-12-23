@@ -36,11 +36,12 @@ class TaxonomySelectOption extends AbstractAdminOption
         ];
 
         $terms = get_terms([
-            'taxonomy' => $this->args['taxonomy'],
+            'taxonomy' => $this->args['taxonomy'] ?? '',
             'hide_empty' => false,
         ]);
 
-        foreach( $terms as $term ) {
+        // An error when the taxonomy is not registered.
+        foreach( is_wp_error( $terms ) ? [] : $terms as $term ) {
             $options[$term->term_id] = $term->name;
         }
 
@@ -88,7 +89,7 @@ class TaxonomySelectOption extends AbstractAdminOption
                         'mode' => 'single',
                     ];
                     ?>
-                    WPAdminOptions.TaxonomySelectOption(<?= json_encode( $args ); ?>);
+                    WPAdminOptions.TaxonomySelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
                 });</script>
             </td>
         </tr>
@@ -160,7 +161,7 @@ class TaxonomySelectOption extends AbstractAdminOption
                         foreach ( $args['options'] as $_value => $label ) {
                             $selected = $args['value'] == $_value ? ' selected="selected"' : '';
                             $_value = esc_attr( $_value );
-                            $label = esc_html( $label );
+                            $label = static::vue_text( esc_html( $label ) );
                             printf( '<option value="%s"%s>%s</option>', $_value, $selected, $label );
                         }
                         ?>
@@ -170,7 +171,7 @@ class TaxonomySelectOption extends AbstractAdminOption
                 <hr>
                 <div class="wao-items">
                     <p v-if="!items.length">
-                        No <?= strtolower( $this->get_taxonomy_label('plural') ); ?> have been selected.
+                        No <?= static::vue_text( esc_html( strtolower( $this->get_taxonomy_label('plural') ) ) ); ?> have been selected.
                     </p>
                     <div v-for="(item, i) in items" class="wao-item" :key="item"
                          :class="{'wao-dragging': dragIndex === i, 'wao-dragover': dragOverIndex === i}"
@@ -192,7 +193,7 @@ class TaxonomySelectOption extends AbstractAdminOption
                 </div>
                 <?php
                 if ( !empty( $args['description'] ) ) {
-                    printf( '<p><code>%s</code></p>', $args['description'] );
+                    printf( '<p><code>%s</code></p>', static::vue_text( $args['description'] ) );
                 }
                 ?>
                 <input type="hidden" name="<?= $args['key']; ?>" :value="json">
@@ -214,16 +215,20 @@ class TaxonomySelectOption extends AbstractAdminOption
                 'options' => $this->get_args()['options'],
                 'adminUrl' => admin_url(),
                 'homeUrl' => home_url(),
-                'taxonomy' => $this->args['taxonomy']
+                'taxonomy' => $this->args['taxonomy'] ?? ''
             ];
             ?>
-            WPAdminOptions.TaxonomySelectOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.TaxonomySelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }
 
     public function get_taxonomy_label( $type = 'singular' ) {
-        $taxonomy = get_taxonomy( $this->args['taxonomy'] );
+        $name = $this->args['taxonomy'] ?? '';
+        $taxonomy = is_string( $name ) ? get_taxonomy( $name ) : false;
+        if ( ! $taxonomy ) {
+            return 'plural' === $type ? 'terms' : 'term';
+        }
         $labels = get_taxonomy_labels( $taxonomy );
         switch ( $type ) {
             case 'singular':

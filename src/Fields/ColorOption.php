@@ -125,7 +125,7 @@ class ColorOption extends AbstractAdminOption
             }
             ?>
             <script>window.addEventListener('load', function() {
-                WPAdminOptions.ColorOption(<?= json_encode( $args ); ?>);
+                WPAdminOptions.ColorOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
             });</script>
             <?php
         } );

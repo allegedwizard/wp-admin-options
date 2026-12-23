@@ -72,14 +72,15 @@ class OptionsRow
 
     /**
      * Split captured field markup into its top-level <tr> ... </tr> chunks.
-     * Anything outside a row (scripts a field emits after its markup) is
-     * appended to the preceding chunk so it still runs.
+     * Anything outside a row (scripts a field emits after its markup) stays
+     * with the row before it, or with the first row, so it still runs.
      *
      * @param string $html
      * @return string[]
      */
     protected function split_rows( $html ) {
         $chunks = [];
+        $leading = '';
         $offset = 0;
         $length = strlen( $html );
 
@@ -87,6 +88,15 @@ class OptionsRow
             $start = stripos( $html, '<tr', $offset );
             if ( false === $start ) {
                 break;
+            }
+
+            $between = substr( $html, $offset, $start - $offset );
+            if ( '' !== trim( $between ) ) {
+                if ( $chunks ) {
+                    $chunks[ count( $chunks ) - 1 ] .= $between;
+                } else {
+                    $leading = $between;
+                }
             }
 
             // Walk forward matching nested <tr> / </tr> pairs (Vue fields can
@@ -115,6 +125,10 @@ class OptionsRow
         // Trailing markup (inline scripts) belongs to the last field.
         if ( ! empty( $chunks ) && $offset < $length ) {
             $chunks[ count( $chunks ) - 1 ] .= substr( $html, $offset );
+        }
+
+        if ( '' !== $leading ) {
+            $chunks[0] = $leading . $chunks[0];
         }
 
         return $chunks;

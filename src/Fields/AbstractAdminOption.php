@@ -8,6 +8,12 @@ abstract class AbstractAdminOption
 {
     protected static $initialized = false;
 
+    /**
+     * Whether the field's Vue app is mounted on the whole row, so that the
+     * label and help text are part of its template too.
+     */
+    protected $label_in_vue = false;
+
     protected $args = [
 
         // General
@@ -88,8 +94,9 @@ abstract class AbstractAdminOption
         }
 
         $this->args = wp_parse_args( $args, $this->args );
-        if ( empty( $this->args['value'] ) && '' !== $this->args['default'] ) {
-            $this->args['value'] = $args['default'];
+        // A saved '0' (a checkbox that was switched off) is a value.
+        if ( empty( $this->args['value'] ) && '0' !== $this->args['value'] && '' !== $this->args['default'] ) {
+            $this->args['value'] = $this->args['default'];
         }
         $this->render();
     }
@@ -107,6 +114,28 @@ abstract class AbstractAdminOption
                 break;
         }
         do_action( 'after_admin_option', $key );
+    }
+
+    /**
+     * Make text safe to print inside an element a Vue app is mounted on. Vue
+     * compiles that markup as a template and runs whatever stands between
+     * double braces as code, which escaping for HTML does not prevent: a post
+     * title or user name could run a script. An empty comment between the
+     * braces shows the same text and stops it. Text without double braces is
+     * returned as it is.
+     *
+     * @param string $html Escaped text, or HTML.
+     * @return string
+     */
+    protected static function vue_text( $html ) {
+        // The browser decodes a brace written as an entity before Vue reads
+        // it, and esc_html() keeps entities.
+        $brace = '(?:\{|&\#0*123(?!\d);?|&\#x0*7b(?![\da-f]);?|&(?:lcub|lbrace);)';
+
+        // Braces inside a tag are attribute values, which Vue leaves alone.
+        return preg_replace_callback( "/<[a-z\/!][^>]*>|{$brace}(?={$brace})/i", function( $match ) {
+            return '<' === $match[0][0] ? $match[0] : $match[0] . '<!-- -->';
+        }, (string) $html );
     }
 
     /**
@@ -154,10 +183,10 @@ abstract class AbstractAdminOption
         if ( !empty( $css_classes ) ) {
             $input_attributes['class'] = $css_classes;
         }
-        if ( !empty( $min ) && '0' !== $min && 0 !== $min ) {
+        if ( '' !== $min ) {
             $input_attributes['min'] = $min;
         }
-        if ( !empty( $max ) ) {
+        if ( '' !== $max ) {
             $input_attributes['max'] = $max;
         }
         if ( !empty( $step ) ) {
@@ -197,7 +226,7 @@ abstract class AbstractAdminOption
             <span class="wao-reveal-icon">&#x1F441;</span>
         </button>
         <script>window.addEventListener('load', function() {
-            WPAdminOptions.PasswordReveal(<?= json_encode( [ 'key' => $key ] ); ?>);
+            WPAdminOptions.PasswordReveal(<?= wp_json_encode( [ 'key' => $key ], JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }
@@ -216,7 +245,7 @@ abstract class AbstractAdminOption
         ?>
         <?php $tel_args = [ 'key' => $key, 'format' => $format, 'digitsOnly' => ! empty( $this->args['digits_only'] ) ]; ?>
         <script>window.addEventListener('load', function() {
-            WPAdminOptions.TelMask(<?= json_encode( $tel_args ); ?>);
+            WPAdminOptions.TelMask(<?= wp_json_encode( $tel_args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }
@@ -229,7 +258,7 @@ abstract class AbstractAdminOption
         </button>
         <script>window.addEventListener('load', function() {
             <?php $args = [ 'key' => $key ]; ?>
-            WPAdminOptions.CopyButton(<?= json_encode( $args ); ?>);
+            WPAdminOptions.CopyButton(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }
@@ -312,7 +341,7 @@ abstract class AbstractAdminOption
             }
             ?>
             <script>window.addEventListener('load', function() {
-                WPAdminOptions.ColorOption(<?= json_encode( $args ); ?>);
+                WPAdminOptions.ColorOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
             });</script>
             <?php
         } );
@@ -424,6 +453,10 @@ abstract class AbstractAdminOption
         $help = $this->args['help'];
         $help_text = sprintf( '<span class="wao-help-text">%s</span>', $help );
         $help_icon = empty( $help ) ? '' : sprintf( ' <a href="#" class="wao-help">?%s</a>', $help_text );
+        if ( $this->label_in_vue ) {
+            $label = static::vue_text( $label );
+            $help_icon = static::vue_text( $help_icon );
+        }
         echo $table ? '<th>' : '';
         ?>
         <label for="<?= $key; ?>"><?= $label; ?><?= $help_icon; ?></label>

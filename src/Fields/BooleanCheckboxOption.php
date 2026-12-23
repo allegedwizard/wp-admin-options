@@ -57,7 +57,7 @@ class BooleanCheckboxOption extends AbstractAdminOption
             ?>
             <script>window.addEventListener('load', function() {
                 <?php $args = [ 'key' => $key ]; ?>
-                WPAdminOptions.BooleanCheckboxOption(<?= json_encode( $args ); ?>);
+                WPAdminOptions.BooleanCheckboxOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
             });</script>
             <?php
         } );

@@ -4,14 +4,22 @@ namespace AllegedWizard\WPAdminOptions\Fields;
 
 class DurationOption extends AbstractAdminOption
 {
+    protected $label_in_vue = true;
+
     public function render_admin_table() {
         $key = esc_attr( $this->args['key'] );
+        $description = trim( $this->args['description'] );
         ?>
         <tr id="<?= $key; ?>">
             <?php $this->render_option_label(); ?>
             <td>
                 <?php $this->render_html(); ?>
                 <input type="hidden" name="<?= $key; ?>" :value="json">
+                <?php
+                if ( !empty( $description ) ) {
+                    printf( '<p><code>%s</code></p>', static::vue_text( $description ) );
+                }
+                ?>
             </td>
         </tr>
         <?php
@@ -61,7 +69,7 @@ class DurationOption extends AbstractAdminOption
         ?>
         <script>window.addEventListener('load', function() {
             <?php $args = [ 'key' => $key, 'value' => $this->args['value'] ]; ?>
-            WPAdminOptions.DurationOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.DurationOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

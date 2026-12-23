@@ -48,6 +48,23 @@
   }
 
   /**
+   * Escape an option label for the `v-html` of a selected item. Labels are
+   * post titles, term names and user names, which may hold markup. Entities
+   * that are already there (WordPress stores some names with them) are kept.
+   *
+   * @param {*} label
+   * @returns {string}
+   */
+  function _escapeLabel(label) {
+    if (label === null || label === undefined) return '';
+    return String(label)
+      .replace(/&(?!(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);)/gi, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
    * Item management mixin (add from select, remove, reorder).
    *
    * @param {string}  key        - The option key (used for Select2 reset).
@@ -648,7 +665,7 @@
           },
           methods: {
             formatPostTitle: function (postId) {
-              return this.posts[postId];
+              return _escapeLabel(this.posts[postId]);
             }
           },
           mounted: _select2Mount(config.key, { placeholder: config.placeholder || 'Choose option...', allowClear: false })
@@ -693,10 +710,10 @@
           methods: {
             formatPostTitle: function (postId, index) {
               var count = (index + 1),
-                postTitle = this.posts[postId],
-                editPostUrl = config.adminUrl + 'post.php?post=' + postId + '&action=edit',
+                postTitle = _escapeLabel(this.posts[postId]),
+                editPostUrl = config.adminUrl + 'post.php?post=' + encodeURIComponent(postId) + '&action=edit',
                 editPostLink = '<a href="' + editPostUrl + '" target="_blank" class="wao-link">[Edit]</a>',
-                viewPostUrl = config.homeUrl + '?p=' + postId,
+                viewPostUrl = config.homeUrl + '?p=' + encodeURIComponent(postId),
                 viewPostLink = '<a href="' + viewPostUrl + '" target="_blank" class="wao-link">[View]</a>';
               return ['#' + count, '-', postTitle, editPostLink, viewPostLink].join(' ');
             }
@@ -745,8 +762,8 @@
           methods: {
             formatPostTitle: function (postId, index) {
               var count = (index + 1),
-                postTitle = this.posts[postId],
-                editPostUrl = config.adminUrl + 'term.php?taxonomy=' + taxonomy + '&tag_ID=' + postId,
+                postTitle = _escapeLabel(this.posts[postId]),
+                editPostUrl = config.adminUrl + 'term.php?taxonomy=' + encodeURIComponent(taxonomy) + '&tag_ID=' + encodeURIComponent(postId),
                 editPostLink = '<a href="' + editPostUrl + '" target="_blank" class="wao-link">[Edit]</a>';
               return ['#' + count, '-', postTitle, editPostLink].join(' ');
             }
@@ -792,8 +809,8 @@
           methods: {
             formatPostTitle: function (postId, index) {
               var count = (index + 1),
-                postTitle = this.posts[postId],
-                editPostUrl = config.adminUrl + 'user-edit.php?user_id=' + postId + '&action=edit',
+                postTitle = _escapeLabel(this.posts[postId]),
+                editPostUrl = config.adminUrl + 'user-edit.php?user_id=' + encodeURIComponent(postId) + '&action=edit',
                 editPostLink = '<a href="' + editPostUrl + '" target="_blank" class="wao-link">[Edit]</a>';
               return ['#' + count, '-', postTitle, editPostLink].join(' ');
             }

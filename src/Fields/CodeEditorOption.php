@@ -95,7 +95,7 @@ class CodeEditorOption extends AbstractAdminOption
             if ( ! window.wp || ! wp.codeEditor ) {
                 return;
             }
-            const instance = wp.codeEditor.initialize( <?= wp_json_encode( $this->args['key'] ); ?>, <?= wp_json_encode( $settings ); ?> );
+            const instance = wp.codeEditor.initialize( <?= wp_json_encode( $this->args['key'], JSON_HEX_TAG ); ?>, <?= wp_json_encode( $settings, JSON_HEX_TAG ); ?> );
             const cm = instance.codemirror;
             // CodeMirror hides the textarea inline, but `.wao-input`
             // forces display with !important; the ready class lets the

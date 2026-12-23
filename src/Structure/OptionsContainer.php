@@ -67,7 +67,7 @@ class OptionsContainer
         $key = esc_attr( $this->args['key'] );
         ?>
         <script>window.addEventListener('load', function() {
-            WPAdminOptions.OptionsContainer(<?= json_encode( [ 'key' => $key ] ); ?>);
+            WPAdminOptions.OptionsContainer(<?= wp_json_encode( [ 'key' => $key ], JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

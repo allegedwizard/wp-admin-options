@@ -204,12 +204,12 @@ class SelectOption extends AbstractAdminOption
                         class="<?= $args['css_classes']; ?> select2"
                         v-model="selectedPost">
                         <?php $placeholder = ! empty( $this->args['placeholder'] ) ? esc_html( $this->args['placeholder'] ) : 'Choose option...'; ?>
-                        <option value="" disabled><?= $placeholder; ?></option>
+                        <option value="" disabled><?= static::vue_text( $placeholder ); ?></option>
                         <?php
                         foreach ( $args['options'] as $_value => $label ) {
                             $selected = $args['value'] == $_value ? ' selected="selected"' : '';
                             $_value = esc_attr( $_value );
-                            $label = esc_html( $label );
+                            $label = static::vue_text( esc_html( $label ) );
                             printf( '<option value="%s"%s>%s</option>', $_value, $selected, $label );
                         }
                         ?>
@@ -241,7 +241,7 @@ class SelectOption extends AbstractAdminOption
                 </div>
                 <?php
                 if ( !empty( $args['description'] ) ) {
-                    printf( '<p><code>%s</code></p>', $args['description'] );
+                    printf( '<p><code>%s</code></p>', static::vue_text( $args['description'] ) );
                 }
                 ?>
                 <input type="hidden" name="<?= $args['key']; ?>" :value="json">
@@ -256,7 +256,7 @@ class SelectOption extends AbstractAdminOption
         ?>
         <script>window.addEventListener('load', function() {
             <?php $args = [ 'key' => $key, 'mode' => 'multiple', 'items' => $this->get_args()['value'], 'options' => $this->get_args()['options'], 'placeholder' => ! empty( $this->args['placeholder'] ) ? $this->args['placeholder'] : 'Choose option...' ]; ?>
-            WPAdminOptions.SelectOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.SelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }
@@ -272,7 +272,7 @@ class SelectOption extends AbstractAdminOption
         ?>
         <script>window.addEventListener('load', function() {
             <?php $args = [ 'key' => $key, 'mode' => 'single' ]; ?>
-            WPAdminOptions.SelectOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.SelectOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

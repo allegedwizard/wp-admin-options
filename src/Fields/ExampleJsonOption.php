@@ -4,6 +4,8 @@ namespace AllegedWizard\WPAdminOptions\Fields;
 
 class ExampleJsonOption extends AbstractAdminOption
 {
+    protected $label_in_vue = true;
+
     public function render_admin_table() {
         if ( $this->render_array_error() ) return;
         $key = esc_attr( $this->args['key'] );
@@ -112,7 +114,7 @@ class ExampleJsonOption extends AbstractAdminOption
             Vue.createApp(opts).mount('#' + config.key);
           };
           <?php $args = [ 'key' => $key, 'items' => $this->args['value'] ]; ?>
-          WPAdminOptions.ExampleJsonOption(<?= json_encode( $args ); ?>);
+          WPAdminOptions.ExampleJsonOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }

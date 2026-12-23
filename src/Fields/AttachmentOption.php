@@ -3,6 +3,8 @@ namespace AllegedWizard\WPAdminOptions\Fields;
 
 class AttachmentOption extends AbstractAdminOption
 {
+    protected $label_in_vue = true;
+
     protected function render_attachment_content() {
         $key = esc_attr( $this->args['key'] );
         $description = trim( $this->args['description'] );
@@ -71,7 +73,7 @@ class AttachmentOption extends AbstractAdminOption
 
         <?php
         if ( !empty( $description ) ) {
-            printf( '<p><code>%s</code></p>', $description );
+            printf( '<p><code>%s</code></p>', static::vue_text( $description ) );
         }
     }
 
@@ -126,7 +128,7 @@ class AttachmentOption extends AbstractAdminOption
         ?>
         <script>window.addEventListener('load', function() {
             <?php $args = [ 'key' => $key, 'ids' => $ids, 'data' => $data, 'multiple' => $multiple, 'mediaTypes' => $media_types, 'label' => $this->args['label'] ]; ?>
-            WPAdminOptions.AttachmentOption(<?= json_encode( $args ); ?>);
+            WPAdminOptions.AttachmentOption(<?= wp_json_encode( $args, JSON_HEX_TAG ); ?>);
         });</script>
         <?php
     }
