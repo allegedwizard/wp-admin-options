@@ -295,10 +295,7 @@ abstract class AbstractAdminOption
 
     protected function enqueue_color_picker_assets( $type ) {
         if ( 'spectrum' === $type ) {
-            wp_register_script( 'color-picker-spectrum', 'https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.js' );
-            wp_register_style( 'color-picker-spectrum', 'https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.css' );
-            wp_enqueue_style( 'color-picker-spectrum' );
-            wp_enqueue_script( 'color-picker-spectrum' );
+            WPAdminOptions::enqueue_spectrum();
         } elseif ( 'default' === $type ) {
             wp_enqueue_style( 'wp-color-picker' );
             wp_enqueue_script( 'wp-color-picker' );

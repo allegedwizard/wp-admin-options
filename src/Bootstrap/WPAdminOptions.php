@@ -10,6 +10,8 @@ class WPAdminOptions
 
     protected static $test_mode = false;
 
+    protected static $spectrum_inline_hooked = false;
+
     /**
      * Enable test mode to inline CSS via <style> tags instead of enqueuing.
      */
@@ -18,7 +20,7 @@ class WPAdminOptions
     }
 
     /**
-     * Enqueue Vue.js 3, Select2 JS/CSS via CDN on admin pages.
+     * Enqueue Vue.js 3, Select2 JS/CSS (vendored in assets/vendor/) on admin pages.
      */
     public static function init() {
 
@@ -64,41 +66,189 @@ class WPAdminOptions
     }
 
     /**
-     * Enqueue Vue.js and Select2 assets from CDN.
+     * The third-party libraries shipped in assets/vendor/, keyed by
+     * "{handle}:{kind}". `file` is relative to the assets directory.
+     *
+     * @return array
+     */
+    public static function vendor_assets() {
+        return [
+            'vue:script' => [
+                'file'    => 'vendor/vue/vue.global.prod.js',
+                'version' => '3.5.22',
+                'deps'    => [],
+            ],
+            'select2:style' => [
+                'file'    => 'vendor/select2/css/select2.min.css',
+                'version' => '4.0.13',
+                'deps'    => [],
+            ],
+            'select2:script' => [
+                'file'    => 'vendor/select2/js/select2.min.js',
+                'version' => '4.0.13',
+                'deps'    => [ 'jquery' ],
+            ],
+            'color-picker-spectrum:style' => [
+                'file'    => 'vendor/spectrum/spectrum.css',
+                'version' => '1.8.1',
+                'deps'    => [],
+            ],
+            'color-picker-spectrum:script' => [
+                'file'    => 'vendor/spectrum/spectrum.js',
+                'version' => '1.8.1',
+                'deps'    => [ 'jquery' ],
+            ],
+        ];
+    }
+
+    /**
+     * The URL a vendored library is loaded from: this copy's own
+     * assets/vendor/ file unless a site filters it elsewhere.
+     *
+     * @param string $handle 'vue', 'select2' or 'color-picker-spectrum'
+     * @param string $kind   'script' or 'style'
+     * @return string Empty when the handle is not a vendored library.
+     */
+    public static function vendor_asset_url( $handle, $kind ) {
+        $assets = static::vendor_assets();
+        $id = $handle . ':' . $kind;
+
+        if ( ! isset( $assets[ $id ] ) ) {
+            return '';
+        }
+
+        return static::filter_vendor_asset_url( static::get_assets_url() . $assets[ $id ]['file'], $handle, $kind );
+    }
+
+    /**
+     * Filter: point a vendored library at another URL (a site-wide copy, a
+     * CDN, a newer build).
+     *
+     * @param string $url     The library's own copy of the file.
+     * @param string $handle  'vue', 'select2' or 'color-picker-spectrum'.
+     * @param string $kind    'script' or 'style'.
+     * @param string $version The vendored version, for example '3.5.22'.
+     */
+    protected static function filter_vendor_asset_url( $url, $handle, $kind ) {
+        $assets = static::vendor_assets();
+        $version = $assets[ $handle . ':' . $kind ]['version'] ?? '';
+
+        return (string) apply_filters( 'wp_admin_options_vendor_asset_url', $url, $handle, $kind, $version );
+    }
+
+    /**
+     * Register a vendored library under its shared handle, unless something
+     * on the site (another plugin, or a theme) already registered it.
+     *
+     * @param string $handle
+     * @param string $kind 'script' or 'style'
+     */
+    protected static function register_vendor_asset( $handle, $kind ) {
+        $assets = static::vendor_assets();
+        $id = $handle . ':' . $kind;
+
+        if ( ! isset( $assets[ $id ] ) ) {
+            return;
+        }
+
+        $url = static::vendor_asset_url( $handle, $kind );
+
+        if ( 'style' === $kind ) {
+            if ( ! wp_style_is( $handle, 'registered' ) ) {
+                wp_register_style( $handle, $url, $assets[ $id ]['deps'], $assets[ $id ]['version'] );
+            }
+            return;
+        }
+
+        if ( ! wp_script_is( $handle, 'registered' ) ) {
+            wp_register_script( $handle, $url, $assets[ $id ]['deps'], $assets[ $id ]['version'], true );
+        }
+    }
+
+    /**
+     * Load the Spectrum color picker (ColorOption and `with_color` in
+     * 'spectrum' mode) from this package's own copy.
+     */
+    public static function enqueue_spectrum() {
+        static::init();
+
+        if ( static::$test_mode ) {
+            if ( ! static::$spectrum_inline_hooked ) {
+                static::$spectrum_inline_hooked = true;
+                add_action( 'admin_footer', [ static::class, 'print_inline_spectrum' ], 1 );
+            }
+            return;
+        }
+
+        static::register_vendor_asset( 'color-picker-spectrum', 'style' );
+        static::register_vendor_asset( 'color-picker-spectrum', 'script' );
+        wp_enqueue_style( 'color-picker-spectrum' );
+        wp_enqueue_script( 'color-picker-spectrum' );
+    }
+
+    /**
+     * Print Spectrum inline (test mode).
+     */
+    public static function print_inline_spectrum() {
+        static::print_inline_vendor_asset( 'color-picker-spectrum', 'style' );
+        static::print_inline_vendor_asset( 'color-picker-spectrum', 'script' );
+    }
+
+    /**
+     * Print one vendored library in test mode, where the package lives
+     * outside the WordPress installation and has no URL of its own: the
+     * file's contents inline, or a tag pointing at the URL a site set
+     * through the `wp_admin_options_vendor_asset_url` filter.
+     *
+     * @param string $handle
+     * @param string $kind 'script' or 'style'
+     */
+    protected static function print_inline_vendor_asset( $handle, $kind ) {
+        $assets = static::vendor_assets();
+        $id = $handle . ':' . $kind;
+
+        if ( ! isset( $assets[ $id ] ) ) {
+            return;
+        }
+
+        $url = static::filter_vendor_asset_url( '', $handle, $kind );
+
+        if ( '' !== $url ) {
+            if ( 'style' === $kind ) {
+                echo '<link rel="stylesheet" href="' . esc_url( $url ) . '">';
+            } else {
+                echo '<script src="' . esc_url( $url ) . '"></script>';
+            }
+            return;
+        }
+
+        $file = dirname( __DIR__, 2 ) . '/assets/' . $assets[ $id ]['file'];
+
+        if ( ! file_exists( $file ) ) {
+            return;
+        }
+
+        if ( 'style' === $kind ) {
+            echo '<style>' . file_get_contents( $file ) . '</style>';
+        } else {
+            echo '<script>' . file_get_contents( $file ) . '</script>';
+        }
+    }
+
+    /**
+     * Enqueue Vue.js, Select2 and the package's own CSS and JS, all served
+     * from this copy's assets directory.
      */
     public static function enqueue_assets() {
         // Vue.js 3.5.22
-        if ( ! wp_script_is( 'vue', 'registered' ) ) {
-            wp_register_script(
-                'vue',
-                'https://cdnjs.cloudflare.com/ajax/libs/vue/3.5.22/vue.global.prod.min.js',
-                [],
-                '3.5.22',
-                true
-            );
-        }
+        static::register_vendor_asset( 'vue', 'script' );
         wp_enqueue_script( 'vue' );
 
         // Select2 4.0.13
-        if ( ! wp_style_is( 'select2', 'registered' ) ) {
-            wp_register_style(
-                'select2',
-                'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css',
-                [],
-                '4.0.13'
-            );
-        }
+        static::register_vendor_asset( 'select2', 'style' );
         wp_enqueue_style( 'select2' );
 
-        if ( ! wp_script_is( 'select2', 'registered' ) ) {
-            wp_register_script(
-                'select2',
-                'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js',
-                [ 'jquery' ],
-                '4.0.13',
-                true
-            );
-        }
+        static::register_vendor_asset( 'select2', 'script' );
         wp_enqueue_script( 'select2' );
 
         // WP Admin Options assets
@@ -149,15 +299,15 @@ class WPAdminOptions
     }
 
     /**
-     * Print all assets inline (test mode) – CSS via <style>, JS via <script src="">.
+     * Print all assets inline (test mode): CSS via <style>, JS via <script>.
      */
     public static function print_inline_assets() {
         // Vue.js 3.5.22
-        echo '<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.5.22/vue.global.prod.min.js"></script>';
+        static::print_inline_vendor_asset( 'vue', 'script' );
 
         // Select2 4.0.13
-        echo '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">';
-        echo '<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>';
+        static::print_inline_vendor_asset( 'select2', 'style' );
+        static::print_inline_vendor_asset( 'select2', 'script' );
 
         // WP Admin Options stylesheet (inline from file)
         $css_file = dirname( __DIR__, 2 ) . '/assets/css/wp-admin-options.css';

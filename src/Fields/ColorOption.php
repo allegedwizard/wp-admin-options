@@ -2,6 +2,8 @@
 
 namespace AllegedWizard\WPAdminOptions\Fields;
 
+use AllegedWizard\WPAdminOptions\Bootstrap\WPAdminOptions;
+
 class ColorOption extends AbstractAdminOption
 {
     public function render_taxonomy_field() {
@@ -106,10 +108,7 @@ class ColorOption extends AbstractAdminOption
         if ( 'swatches' === $color_picker_type ) {
             // No external libraries needed for swatches.
         } elseif ( 'spectrum' === $color_picker_type ) {
-            wp_register_script( 'color-picker-spectrum', 'https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.js' );
-            wp_register_style( 'color-picker-spectrum', 'https://cdnjs.cloudflare.com/ajax/libs/spectrum/1.8.1/spectrum.min.css' );
-            wp_enqueue_style( 'color-picker-spectrum' );
-            wp_enqueue_script( 'color-picker-spectrum' );
+            WPAdminOptions::enqueue_spectrum();
         } else {
             $color_picker_type = 'default';
             wp_enqueue_style( 'wp-color-picker' );
