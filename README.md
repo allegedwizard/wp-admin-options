@@ -95,6 +95,17 @@ Vue, Select2 and Spectrum ship with the package, so nothing is loaded from a
 third-party host. Versions, sources and licenses are in
 [assets/vendor/README.md](assets/vendor/README.md).
 
+## Tests
+
+```
+php tests/run.php            all tests, about a second
+php tests/run.php escaping   only the files whose name contains "escaping"
+```
+
+The tests render every field against a small stand-in for WordPress and read
+the output as a browser does. They need PHP 8.4 or newer, no site and no
+network. The JavaScript checks need node and are skipped without it.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
